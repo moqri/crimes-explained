@@ -44,7 +44,7 @@ body:
     attributes:
       label: Where
       description: "The page URL, or the file, function, dataset or record ID."
-      placeholder: "https://simplelaw.wiki/18/1343 or crimes.json entry 18-1343"
+      placeholder: "https://simplelaw.wiki/18/1343.html or crimes.json"
     validations:
       required: true
 
