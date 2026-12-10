@@ -1299,7 +1299,7 @@
 
   // Highlight search matches in text nodes only, so links and tooltips stay intact.
   function markText(root, term) {
-    const rx = new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+    const rx = new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');   // no g: reused across many nodes by acceptNode below, a global flag's lastIndex would carry over and skip matches
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n =>
       n.parentElement.closest('.chips, .actions, .sec') ? NodeFilter.FILTER_REJECT : rx.test(n.data) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP });
     const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
