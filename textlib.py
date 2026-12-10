@@ -77,8 +77,8 @@ def without_mental_state(text, start, end):
             if m2 and m2.end() > m2.start(): e -= m2.end() - m2.start(); continue
             break
         if e - s >= 4 and not re.fullmatch(r"(?i)(and|or|and/or|the|to|a|an)", text[s:e]): out.append([s, e])
-    if not out:                              # the whole phrase was a clause ("a knowing attempt …"): only drop the words
-        return [[start, end]] if not MENTAL_WORD.search(text, start, end) else without_words(text, start, end)
+    if not out:                              # the whole phrase was mental-state wording: nothing legitimate is left
+        return without_words(text, start, end) if MENTAL_WORD.search(text, start, end) else []
     return out
 
 def without_words(text, start, end):
@@ -136,10 +136,12 @@ def fill_act_gaps(c):
             i, mm = hit
             t = c["text"][i]["t"]
             end = mm.end()
-            stop = re.search(r"[,;(—]", t[end:])
+            stop = re.search(r"[,;(—]|\bshall\b", t[end:])     # a "shall be fined/imprisoned..." penalty clause is not part of the act
             end = min(len(t), end + (stop.start() if stop else len(t) - end), mm.start() + 240)
             while end > mm.start() and t[end - 1] in " ,;": end -= 1
-            c["text"][i].setdefault("a", []).append([mm.start(), end]); added += 1
+            ranges = without_mental_state(t, mm.start(), end)
+            if ranges:
+                c["text"][i].setdefault("a", []).extend(ranges); added += 1
     return added
 
 CITES_OTHER = re.compile(r"§\s*(\d+[A-Za-z]*(?:-\d+)?)")
