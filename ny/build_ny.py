@@ -7,7 +7,7 @@ Section captions are the official titles from the API. The API gives the text ha
 import json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
-from textlib import label_kind, apply_acts, own_text_only, tidy_acts
+from textlib import label_kind, apply_acts, own_text_only, fill_act_gaps, tidy_acts
 
 TITLES = ["H", "I", "J"]
 raws = [json.load(open(os.path.join(HERE, "raw", f"title{t}.json"), encoding="utf-8")) for t in TITLES]
@@ -65,7 +65,7 @@ if "--batches" in sys.argv:                 # sections not yet in plain.json, in
     print(f"{len(out)} sections parsed; wrote {(len(todo) + 29) // 30} batches of up to 30 sections ({len(todo)} sections) to {d}")
     sys.exit()
 
-unmatched = removed = 0
+unmatched = removed = filled = 0
 for c in out:
     title = c["title"]
     c.update(plain.get(c["section"], {}))
@@ -74,8 +74,9 @@ for c in out:
     if c["section"] in elements:
         c["elements"] = elements[c["section"]]
         removed += own_text_only(c["code"], c["elements"])
+        filled += fill_act_gaps(c)
     tidy_acts(c)
-print(f"{unmatched} act phrases not found; {removed} borrowed breakdown items removed")
+print(f"{unmatched} act phrases not found; {removed} borrowed breakdown items removed; {filled} act highlights added from breakdowns")
 missing = [c["section"] for c in out if c["section"] not in plain]
 if missing: print(len(missing), "sections not reviewed yet (left out until they are in plain.json):", missing[:10])
 dropped = [c["section"] for c in out if c.get("isOffense") is False]
