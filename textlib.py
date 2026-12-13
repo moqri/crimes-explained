@@ -83,7 +83,7 @@ def without_mental_state(text, start, end):
 
 def without_words(text, start, end):
     pieces, pos = [], start
-    for m in re.finditer(r"(?i)\b(?:knowingly|knowing|willfully|intentionally|maliciously|corruptly|recklessly|fraudulently)\b", text[start:end]):
+    for m in re.finditer(r"(?i)\b(?:knowingly|knowing|willfully|wilfully|intentionally|maliciously|corruptly|recklessly|fraudulently|purposely)\b", text[start:end]):
         s, e = start + m.start(), start + m.end()
         if s > pos: pieces.append([pos, s])
         pos = e
