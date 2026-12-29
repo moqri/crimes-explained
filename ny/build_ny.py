@@ -15,6 +15,7 @@ struct = json.load(open(os.path.join(HERE, "raw", "structure.json"), encoding="u
 SEC_URL = "https://www.nysenate.gov/legislation/laws/PEN/"
 DIGIT = re.compile(r"^(\d+(?:-[A-Za-z])?)\.\s")
 PAREN = re.compile(r"^\(([A-Za-z0-9]+(?:-[A-Za-z0-9]+)?)\)(?=\s|$)")
+LETTER = re.compile(r"^([a-z])\.\s")   # some subdivisions list items as "a. … b. …" instead of "(a) … (b) …"
 
 def walk(d):
     yield d
@@ -24,7 +25,7 @@ def paragraphs(text):
     # the first chunk is the "§ 120.05 Title." header (a long title wraps onto indented lines); paragraphs start after "\n  "
     items = [re.sub(r"\s*\n\s*", " ", p).strip() for p in re.split(r"\n  (?=\S)", text.replace("\\n", "\n").strip("\n"))[1:]]
     paras = [{"i": 0, "t": t} for t in items if t]
-    labels = [(m.group(1) if (m := PAREN.match(p["t"])) else None) for p in paras]
+    labels = [(m.group(1) if (m := PAREN.match(p["t"]) or LETTER.match(p["t"])) else None) for p in paras]
     stack, last = [], {}
     for k, p in enumerate(paras):
         if DIGIT.match(p["t"]): stack, last = ["digit"], {}; p["i"] = 0; continue
